@@ -1,11 +1,3 @@
-export interface PublicDirector {
-  name: string;
-  din: string;
-  email: string;
-  mobile: string;
-  role: string;
-}
-
 export interface CompanyConfig {
   name: string;
   shortName: string;
@@ -21,7 +13,6 @@ export interface CompanyConfig {
   registeredAddress: string;
   branchOfficeAddress: string;
   cityRegion: string;
-  directors: PublicDirector[];
   contactFormEndpoint: string | null;
 }
 
@@ -29,7 +20,6 @@ export interface CompanyConfig {
  * Central corporate & configurable company registry for PIXORAPEAK PRIVATE LIMITED.
  * Unprovided statutory identifiers (GST, Company PAN, Official Website URL) remain null
  * and are hidden from public rendering until verified values are supplied.
- * Private director identifiers (PAN, DOB, father's name) are strictly omitted.
  */
 export const COMPANY_CONFIG: CompanyConfig = {
   name: 'PIXORAPEAK PRIVATE LIMITED',
@@ -48,21 +38,5 @@ export const COMPANY_CONFIG: CompanyConfig = {
   branchOfficeAddress:
     '317A, Tower B, Spaze-1, Tech Park, Gurgaon, Gurgaon, Gurgaon, Haryana, India – 122018',
   cityRegion: 'Gurugram, Haryana, India',
-  directors: [
-    {
-      name: 'SADHNA SINGH',
-      din: '10868539',
-      email: 'pixorapeakpvtltdggn@gmail.com',
-      mobile: '+91 74282 17776',
-      role: 'Director',
-    },
-    {
-      name: 'DHARMENDRA KUMAR SINGH',
-      din: '10868540',
-      email: 'pixorapeakpvtltdggn@gmail.com',
-      mobile: '+91 74282 17776',
-      role: 'Director',
-    },
-  ],
   contactFormEndpoint: null, // Configurable: wire to backend/API endpoint when provisioned
 };

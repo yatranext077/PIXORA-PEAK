@@ -7,10 +7,28 @@ interface PortfolioProps {
   onRequestProjectDiscussion: (projectTitle: string) => void;
 }
 
+const PROJECT_FILTERS: Record<string, string[]> = {
+  All: PORTFOLIO_EXAMPLES.map((p) => p.id),
+  'Web & Commerce': ['corporate-website', 'ecommerce-platform'],
+  'Enterprise & SaaS': ['saas-dashboard', 'crm-management-system'],
+  'Mobile & AI': ['mobile-application', 'ai-powered-application'],
+};
+
 export const Portfolio: React.FC<PortfolioProps> = ({
   onRequestProjectDiscussion,
 }) => {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeFilter, setActiveFilter] = useState<string>('All');
+  const [modalTab, setModalTab] = useState<'overview' | 'architecture'>('overview');
+
+  const visibleProjects = PORTFOLIO_EXAMPLES.filter((p) =>
+    PROJECT_FILTERS[activeFilter]?.includes(p.id)
+  );
+
+  const openProjectModal = (project: ProjectItem) => {
+    setModalTab('overview');
+    setActiveProject(project);
+  };
 
   return (
     <section
@@ -35,9 +53,36 @@ export const Portfolio: React.FC<PortfolioProps> = ({
           </p>
         </Reveal>
 
-        {/* 6 Project Showcase Cards */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {PORTFOLIO_EXAMPLES.map((project, index) => (
+        {/* Category Filter Tabs */}
+        <div
+          className="mt-7 flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filter example projects"
+        >
+          {Object.keys(PROJECT_FILTERS).map((cat) => {
+            const active = activeFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveFilter(cat)}
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#23211D] text-[#F7F3EC]'
+                    : 'border border-[#23211D]/15 bg-[#F7F3EC] text-[#23211D] hover:border-[#A67B48]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Project Showcase Cards */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {visibleProjects.map((project, index) => (
             <Reveal key={project.id} delayMs={index * 50} className="h-full">
               <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#23211D]/12 bg-[#F7F3EC] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#A67B48]/70 hover:shadow-[0_14px_32px_rgba(35,33,29,0.08)]">
                 {/* Preview Image */}
@@ -84,7 +129,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                   <div className="mt-5 border-t border-[#23211D]/10 pt-4">
                     <button
                       type="button"
-                      onClick={() => setActiveProject(project)}
+                      onClick={() => openProjectModal(project)}
                       className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#23211D]/20 bg-[#EFE9DF] px-5 py-2.5 text-sm font-semibold text-[#23211D] transition-colors duration-200 hover:border-[#23211D] hover:bg-[#23211D] hover:text-[#F7F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A67B48]"
                     >
                       <Eye className="h-4 w-4" />
@@ -98,7 +143,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
         </div>
       </div>
 
-      {/* Project Showcase Detail Modal */}
+      {/* Project Showcase Detail Modal with Tabs */}
       {activeProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#23211D]/75 p-4 backdrop-blur-xs"
@@ -131,24 +176,54 @@ export const Portfolio: React.FC<PortfolioProps> = ({
             </div>
 
             <div className="p-6 sm:p-7">
-              <h3
-                id="project-modal-title"
-                className="text-2xl font-semibold text-[#23211D]"
-              >
-                {activeProject.title}
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-[#5C554D]">
-                {activeProject.description}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3
+                  id="project-modal-title"
+                  className="text-2xl font-semibold text-[#23211D]"
+                >
+                  {activeProject.title}
+                </h3>
 
-              <div className="mt-5 rounded-lg border border-[#23211D]/12 bg-[#EFE9DF] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A67B48]">
-                  Solution Architecture Notes
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#23211D]">
-                  {activeProject.architectureNotes}
-                </p>
+                <div className="inline-flex rounded-lg border border-[#23211D]/15 bg-[#EFE9DF] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setModalTab('overview')}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                      modalTab === 'overview'
+                        ? 'bg-[#23211D] text-[#F7F3EC]'
+                        : 'text-[#5C554D] hover:text-[#23211D]'
+                    }`}
+                  >
+                    Overview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalTab('architecture')}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                      modalTab === 'architecture'
+                        ? 'bg-[#23211D] text-[#F7F3EC]'
+                        : 'text-[#5C554D] hover:text-[#23211D]'
+                    }`}
+                  >
+                    Architecture &amp; Stack
+                  </button>
+                </div>
               </div>
+
+              {modalTab === 'overview' ? (
+                <p className="mt-4 text-base leading-relaxed text-[#5C554D]">
+                  {activeProject.description}
+                </p>
+              ) : (
+                <div className="mt-4 rounded-lg border border-[#23211D]/12 bg-[#EFE9DF] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A67B48]">
+                    Solution Architecture Notes
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#23211D]">
+                    {activeProject.architectureNotes}
+                  </p>
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {activeProject.tags.map((tag) => (

@@ -11,7 +11,11 @@ import { FAQ } from '../components/FAQ';
 import { Contact } from '../components/Contact';
 import { CorporateDetails } from '../components/CorporateDetails';
 
-export const HomePage: React.FC = () => {
+interface HomePageProps {
+  onOpenQuote: (serviceTitle?: string) => void;
+}
+
+export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
   const [selectedServiceForQuote, setSelectedServiceForQuote] =
     useState<string>('');
   const location = useLocation();
@@ -35,7 +39,8 @@ export const HomePage: React.FC = () => {
       'CRM or Management System': 'Custom Software Development',
       'AI-Powered Application': 'AI & Automation',
     };
-    setSelectedServiceForQuote(projectToServiceMap[topic] || topic);
+    const mapped = projectToServiceMap[topic] || topic;
+    setSelectedServiceForQuote(mapped);
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -43,7 +48,7 @@ export const HomePage: React.FC = () => {
     <main>
       <Hero />
       <About />
-      <Services onRequestServiceQuote={jumpToContactWithTopic} />
+      <Services onRequestServiceQuote={(svc) => onOpenQuote(svc)} />
       <TechStack />
       <Process />
       <Portfolio onRequestProjectDiscussion={jumpToContactWithTopic} />

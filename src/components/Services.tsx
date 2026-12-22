@@ -26,6 +26,13 @@ const ICON_MAP = {
   Compass,
 };
 
+const SERVICE_GROUPS: Record<string, string[]> = {
+  All: SERVICES.map((s) => s.id),
+  'Software & Web': ['custom-software', 'web-development', 'api-integration'],
+  'Mobile & Design': ['mobile-app-development', 'ui-ux-design'],
+  'Cloud, AI & Advisory': ['cloud-solutions', 'ai-automation', 'it-consulting'],
+};
+
 interface ServicesProps {
   onRequestServiceQuote: (serviceTitle: string) => void;
 }
@@ -33,6 +40,11 @@ interface ServicesProps {
 export const Services: React.FC<ServicesProps> = ({ onRequestServiceQuote }) => {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(
     null
+  );
+  const [activeFilter, setActiveFilter] = useState<string>('All');
+
+  const filteredServices = SERVICES.filter((s) =>
+    SERVICE_GROUPS[activeFilter]?.includes(s.id)
   );
 
   const handleQuoteRedirect = (serviceTitle: string) => {
@@ -46,24 +58,52 @@ export const Services: React.FC<ServicesProps> = ({ onRequestServiceQuote }) => 
       className="py-14 sm:py-18 bg-[#E4DDD1] text-[#23211D] border-y border-[#23211D]/10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <Reveal className="max-w-2xl">
-          <span className="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-[#A67B48]">
-            What We Deliver
-          </span>
-          <h2 className="mt-2.5 text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold leading-[1.15] text-[#23211D]">
-            End-to-End Engineering &amp; Digital Capabilities
-          </h2>
-          <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-[#5C554D]">
-            From bespoke software platforms to cloud infrastructure and AI
-            automation, every engagement is engineered for security, speed, and
-            long-term maintainability.
-          </p>
+        {/* Section Header + Interactive Filter Tabs */}
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-[#A67B48]">
+              What We Deliver
+            </span>
+            <h2 className="mt-2.5 text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold leading-[1.15] text-[#23211D]">
+              End-to-End Engineering &amp; Digital Capabilities
+            </h2>
+            <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-[#5C554D]">
+              From bespoke software platforms to cloud infrastructure and AI
+              automation, every engagement is engineered for security, speed, and
+              long-term maintainability.
+            </p>
+          </div>
+
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Filter services"
+          >
+            {Object.keys(SERVICE_GROUPS).map((group) => {
+              const active = activeFilter === group;
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveFilter(group)}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#23211D] text-[#F7F3EC]'
+                      : 'border border-[#23211D]/15 bg-[#F7F3EC] text-[#23211D] hover:border-[#A67B48]'
+                  }`}
+                >
+                  {group}
+                </button>
+              );
+            })}
+          </div>
         </Reveal>
 
-        {/* 8 Service Cards Grid */}
+        {/* Service Cards Grid */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {SERVICES.map((service, index) => {
+          {filteredServices.map((service, index) => {
             const Icon = ICON_MAP[service.iconName];
             return (
               <Reveal key={service.id} delayMs={index * 45} className="h-full">
@@ -95,7 +135,7 @@ export const Services: React.FC<ServicesProps> = ({ onRequestServiceQuote }) => 
                       {service.description}
                     </p>
 
-                    <div className="mt-4 pt-3.5 border-t border-[#23211D]/10">
+                    <div className="mt-4 pt-3.5 border-t border-[#23211D]/10 flex items-center justify-between">
                       <button
                         type="button"
                         onClick={() => setSelectedService(service)}
@@ -103,6 +143,13 @@ export const Services: React.FC<ServicesProps> = ({ onRequestServiceQuote }) => 
                       >
                         Learn More
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRequestServiceQuote(service.title)}
+                        className="text-xs font-semibold text-[#A67B48] hover:text-[#23211D] transition-colors"
+                      >
+                        Quote &rarr;
                       </button>
                     </div>
                   </div>
@@ -189,7 +236,7 @@ export const Services: React.FC<ServicesProps> = ({ onRequestServiceQuote }) => 
                   onClick={() => handleQuoteRedirect(selectedService.title)}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#23211D] px-6 py-2.5 text-sm font-semibold text-[#F7F3EC] hover:bg-[#A67B48] transition-colors"
                 >
-                  Discuss This Service
+                  Request Quote for This Service
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>

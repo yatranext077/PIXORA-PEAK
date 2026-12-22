@@ -9,6 +9,7 @@ import {
   AlertCircle,
   ExternalLink,
   Copy,
+  Download,
 } from 'lucide-react';
 import { COMPANY_CONFIG } from '../config/company';
 import { SERVICES } from '../data/content';
@@ -44,6 +45,7 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'ready' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -128,10 +130,13 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
       return;
     }
 
-    // Colorful client-side confirmation & dispatch preparation when no backend mail API is wired
+    const ref = `PIX-${new Date().getFullYear()}-${Math.floor(
+      1000 + Math.random() * 9000
+    )}`;
+    setReferenceId(ref);
     setStatus('ready');
     setStatusMessage(
-      `Inquiry Submitted! Thank you, ${form.fullName.trim()} — your request for ${form.serviceRequired} has been recorded and prepared for PIXORAPEAK PRIVATE LIMITED.`
+      `Inquiry Submitted! Thank you, ${form.fullName.trim()} — your request for ${form.serviceRequired} (Ref: ${ref}) has been prepared for PIXORAPEAK PRIVATE LIMITED.`
     );
   };
 
@@ -146,6 +151,31 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
     setErrors({});
     setStatus('idle');
     setStatusMessage('');
+    setReferenceId(null);
+  };
+
+  const handleDownloadInquiry = () => {
+    const ref = referenceId || `PIX-${new Date().getFullYear()}`;
+    const content = [
+      `PIXORAPEAK PRIVATE LIMITED — INQUIRY RECEIPT`,
+      `Reference ID: ${ref}`,
+      `Date: ${new Date().toLocaleString()}`,
+      `---------------------------------------------`,
+      `Full Name: ${form.fullName}`,
+      `Email: ${form.email}`,
+      `Company: ${form.companyName || 'Not specified'}`,
+      `Service Required: ${form.serviceRequired}`,
+      ``,
+      `Message:`,
+      form.message,
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${ref}-Inquiry.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleCopySummary = async () => {
@@ -507,11 +537,19 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
                           </a>
                           <button
                             type="button"
+                            onClick={handleDownloadInquiry}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-[#ECFDF5] hover:bg-white/20 transition-colors"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Download Receipt
+                          </button>
+                          <button
+                            type="button"
                             onClick={handleCopySummary}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-[#ECFDF5] hover:bg-white/20 transition-colors"
                           >
                             <Copy className="h-3.5 w-3.5" />
-                            {copied ? 'Copied Summary!' : 'Copy Brief'}
+                            {copied ? 'Copied!' : 'Copy Brief'}
                           </button>
                           <button
                             type="button"
